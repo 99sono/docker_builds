@@ -1,0 +1,171 @@
+{
+  // ============================================================================
+  //  OPENCODE CONFIG TEMPLATE — committed, no secrets, no real IPs/hosts
+  // ============================================================================
+  // Purpose: educational skeleton of a real ~/.config/opencode/opencode.json
+  // that lets OpenCode talk to inference servers (vLLM / llama.cpp / SGLang)
+  // over the network — from inside the dev container.
+  //
+  // This template is COMMITTED to the repo — it must never contain real API
+  // keys or real LAN IPs. The hostnames below (spark01, spark02,
+  // inference-server) are the names the dev container is designed around; the
+  // sparks resolve to dummies until you patch them (see "Network patching"
+  // below), and the 5090 server is reached by its hostname over the external
+  // development-network — no IPs in this file.
+  //
+  // How to use:
+  //   1. Copy this file to ~/.config/opencode/opencode.jsonc (or run
+  //      setup_opencode_config.sh, which does that for you safely).
+  //   2. Secrets are NEVER stored here. They use the OpenCode `{env:VAR}`
+  //      substitution: the variable is read from the process environment at
+  //      runtime and substituted into the string. If the variable is unset it
+  //      becomes an empty string — so every provider that needs a credential
+  //      must have its {env:...} variable set before OpenCode starts.
+  //   3. The real config is git-ignored in this repository (see the repo-root
+  //      .gitignore entry) and must never be committed.
+  //
+  // Inside the container (this file is used from the dev image):
+  //   - `localhost` is the CONTAINER itself, not the host.
+  //   - `inference-server` resolves over the external development-network.
+  //   - `spark01` / `spark02` are container-local dummy hosts (127.0.0.1) until
+  //     you patch /etc/hosts — see "Network patching" notes at the bottom.
+  // ============================================================================
+
+  // $schema: tells editors (VS Code, etc.) to validate this file against the
+  // official OpenCode JSON schema, and enables autocomplete. Keep it.
+  "$schema": "https://opencode.ai/config.json",
+
+  // model: the default model OpenCode uses for the main session, in
+  // "providerID/modelID" format. The providerID here ("dgx-spark01") must match
+  // a key in the "provider" object below. Change this (and the matching model
+  // id in the provider section) to the model your server actually serves.
+  "model": "dgx-spark01/deepseek-v4-flash-0731",
+
+  // agent: definitions of subagent models. A "subagent" is a model that
+  // specialised agents (or you, from a session) can invoke as a child model.
+  // Keys are the agent name (what you ask for, e.g. in the UI or via the
+  // agent parameter). "mode": "subagent" means this agent cannot itself start
+  // another subagent — it is a leaf model. The model referenced must exist in
+  // the matching provider's "models" section.
+  //
+  // Example entries — replace names/models with your own:
+  "agent": {
+    "dgx-spark01-deepseek-v4-flash-0731": {
+      "model": "dgx-spark01/deepseek-v4-flash-0731",
+      "description": "DeepSeek V4 Flash running on DGX Spark 01 via vLLM with 524k context.",
+      "mode": "subagent"
+    },
+    "dgx-spark02-gemma-4-12b": {
+      "model": "dgx-spark02/gemma-4-12b",
+      "description": "Gemma 4 12B running on DGX Spark 02 via llama.cpp.",
+      "mode": "subagent"
+    },
+    "ryzen9-5090-inkling-2-mini": {
+      "model": "ryzen9-5090/inkling-2-mini",
+      "description": "Inkling-2-Mini running on the RTX 5090 inference-server container via SGLang (FA4, 128k context).",
+      "mode": "subagent"
+    }
+  },
+
+  // provider: how OpenCode reaches each inference server.
+  // "npm" is the npm package that speaks to this server. OpenCode's built-in
+  // OpenAI-compatible client works for most vLLM/llama.cpp/SGLang servers.
+  // "options.baseURL" is the server's API root; "options.apiKey" is the key
+  // the server expects (sent as the Authorization bearer token) — use the
+  // {env:...} placeholders below, never hardcoded keys.
+  // "models" lists the models your server serves — each entry must have a
+  // "name" and, ideally, "limit" (context window + max output tokens) and
+  // "options" (reasoning effort). OpenCode uses these to plan its context.
+  "provider": {
+
+    // Spark 01 — real LAN hostname (not resolvable inside the container yet;
+    // it is a container-local DUMMY 127.0.0.1 host until /etc/hosts is patched).
+    "dgx-spark01": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "DGX Spark 01",
+      "options": {
+        "baseURL": "https://spark01/inference/v1",
+        // Secret: read from the process environment at runtime. NEVER edit
+        // this string to hardcode a key.
+        "apiKey": "{env:OPENCODE_SPARK01_API_KEY}"
+      },
+      "models": {
+        "deepseek-v4-flash-0731": {
+          "name": "deepseek-v4-flash-0731",
+          "limit": { "context": 524288, "output": 32768 },
+          "options": { "reasoningEffort": "medium" }
+        }
+      }
+    },
+
+    // Spark 02 — same design as Spark 01 (dummy until /etc/hosts is patched).
+    "dgx-spark02": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "DGX Spark 02",
+      "options": {
+        "baseURL": "http://spark02:8000/v1",
+        "apiKey": "{env:OPENCODE_SPARK02_API_KEY}"
+      },
+      "models": {
+        "gemma-4-12b": {
+          "name": "gemma-4-12b",
+          "limit": { "context": 200000, "output": 32768 }
+        }
+      }
+    },
+
+    // RTX 5090 inference server — container with hostname `inference-server`
+    // on the external development-network. The dev container joins that
+    // network (see docker-compose.yml), so the hostname resolves from inside
+    // the container — no IP patching needed, no dummy hosts.
+    "ryzen9-5090": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ryzen 9 + RTX 5090",
+      "options": {
+        "baseURL": "http://inference-server:8000/v1",
+        "apiKey": "{env:OPENCODE_RYZEN9_API_KEY}"
+      },
+      "models": {
+        "inkling-2-mini": {
+          "name": "inkling-2-mini",
+          "limit": { "context": 262144, "output": 32768 }
+        }
+      }
+    }
+  }
+
+  // ============================================================================
+  // NETWORK PATCHING — inside the container, localhost and host-only names do
+  // NOT resolve to the inference servers.
+  // ----------------------------------------------------------------------------
+  // On the HOST, the spark hostnames resolve via /etc/hosts / getent:
+  //   spark01, spark02      -> <LAN-IP-1> / <LAN-IP-2> (set SPARK01_IP / SPARK02_IP)
+  // The inference-server hostname is a docker network service name (resolved by
+  // Docker's embedded DNS, not by /etc/hosts) — see the compose service in
+  // development_image/05_docker_compose_template/docker-compose.yml.
+  // Inside the container:
+  //
+  //   - `inference-server` (the RTX 5090 engine): resolves because the dev
+  //     container joins the external docker network `development-network`
+  //     (see development_image/05_docker_compose_template/docker-compose.yml).
+  //     It is hardcoded in this file — no IP patching for it.
+  //
+  //   - `spark01` / `spark02`: they do NOT resolve by default. The image bakes
+  //     no /etc/hosts lines (Docker regenerates /etc/hosts at container start),
+  //     so /usr/local/bin/ensure_inference_hosts.sh is wired into the
+  //     entrypoint (container start, --quiet) and into .bashrc (login, with
+  //     a prominent error banner while any hostname still points at 127.0.0.1).
+  //     To patch to the real LAN IPs, set SPARK01_IP / SPARK02_IP (via
+  //     docker-compose .env — the entrypoint and .bashrc both consume them)
+  //     and re-run ensure_inference_hosts.sh — it rewrites /etc/hosts (via
+  //     sudo, NOPASSWD in this image). The banner then disappears.
+  //
+  //   - Do NOT use extra_hosts to override the sparks: Docker appends
+  //     extra_hosts entries AFTER the baked hosts lines and the resolver uses
+  //     first-match, so the dummies win regardless of the extra_hosts entry.
+  //     The runtime rewrite above is the reliable mechanism.
+  //
+  //   - Secrets ({env:OPENCODE_*_API_KEY}) come from the environment at runtime
+  //     (docker-compose .env, never committed) — never from this file.
+  // ============================================================================
+}

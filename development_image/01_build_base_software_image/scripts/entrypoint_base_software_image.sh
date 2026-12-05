@@ -33,6 +33,22 @@ if [ -f /usr/local/bin/setup_ssh.sh ]; then
     /usr/local/bin/setup_ssh.sh
 fi
 
+
+# Ensure the spark01/spark02 inference hostnames exist in /etc/hosts.
+# The script is baked into the image (see the stage 01 Dockerfile) and:
+#   - by default, adds dummy 127.0.0.1 /etc/hosts entries for spark01/spark02
+#   - if SPARK01_IP / SPARK02_IP are set in the environment, rewrites the
+#     /etc/hosts lines to the real LAN IPs (via sudo)
+# It also prints the same prominent banner at login time (via .bashrc) when
+# any of the hostnames still resolve to 127.0.0.1. Non-fatal: a failure here
+# must never stop the container from starting.
+if [ -x /usr/local/bin/ensure_inference_hosts.sh ]; then
+    # --quiet: hosts work happens without printing the login banner (the
+    # .bashrc hook prints it). Never fatal.
+    /usr/local/bin/ensure_inference_hosts.sh --quiet || true
+fi
+
+
 # Keep the container running indefinitely.
 # Using 'tail -f /dev/null' as a lightweight way to prevent the container from exiting,
 # while running as the 'developer' user.

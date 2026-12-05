@@ -18,6 +18,12 @@ This layer builds on the base image to provide a complete development environmen
 - Node.js 24.19 installed via conda (in ~/programs/miniforge3/bin)
 - npm package manager
 
+### Rust Development
+- Rust 1.100.1 (pinned) via rustup, minimal profile, installed under
+  /home/developer/.cargo and /home/developer/.rustup
+- cargo, clippy, rustfmt
+- ~/.cargo/bin on PATH (ENV PATH in the Dockerfile + .bashrc export)
+
 ## Prerequisites
 
 - Base image (development-level01-basic-software:1.0.0) must be built first
