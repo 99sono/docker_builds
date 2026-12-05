@@ -90,3 +90,11 @@ are ensured at container start and at every login, not baked into the image's
 `extra_hosts` to override them — Docker appends `extra_hosts` after the baked
 lines and the resolver uses first-match. The runtime rewrite above is the
 reliable mechanism.
+
+## OpenCode config auto-install (stage 03+)
+
+At container start the entrypoint installs the OpenCode config template into
+`~/.config/opencode/opencode.jsonc` (if not already present) via the baked
+`/home/developer/opencode-config/setup_opencode_config.sh` — first-start only,
+never overwrites an existing real config, non-fatal. The 5090 engine's URL is
+hardcoded in the template; secrets stay in the environment via `{env:...}`.
