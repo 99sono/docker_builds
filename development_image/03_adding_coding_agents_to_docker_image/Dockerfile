@@ -9,6 +9,9 @@ FROM development-level02-dev-environments:${IMAGE_VERSION}
 # Ensure noninteractive to avoid tzdata prompts, etc.
 ENV DEBIAN_FRONTEND=noninteractive
 
+# OpenCode v2 (official installer) installs to ~/.opencode/bin — put it on PATH.
+ENV PATH=/home/developer/.opencode/bin:$PATH
+
 # Switch to developer user to install packages with correct ownership
 USER developer
 

@@ -15,7 +15,7 @@ This follows the project's layered approach:
 |-------|---------------|-------------------|
 | RTK (shared) | Native binary (curl) | — |
 | Cline | `npm install -g cline` | `rtk init --agent cline` |
-| OpenCode | `npm install -g opencode-ai` | `rtk init -g --opencode` |
+| OpenCode | `scripts/install_opencode.sh` (official installer, latest) | `rtk init -g --opencode` |
 | Antigravity | Native binary (curl) | `rtk init --agent antigravity` |
 | OpenAI Codex | `npm install -g @openai/codex` | `rtk init -g --codex` |
 
