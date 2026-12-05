@@ -28,9 +28,17 @@ RUN apt-get update && apt-get install -y \
     cron \
     openssh-server \
     sudo \
+    ca-certificates \
     && apt-get clean \
     && rm -rf /tmp/* /var/tmp/*
 
+
+# Trust the DGX Spark self-signed certs for TLS to https://spark01 and https://spark02
+# (files in certs/ are git-ignored and copied locally before each build; the folder
+#  itself is tracked via .gitkeep and documented in certs/README.md)
+COPY certs/ /usr/local/share/ca-certificates/
+RUN chmod 0644 /usr/local/share/ca-certificates/*.crt 2>/dev/null || true \
+    && update-ca-certificates
 
 # NOTE: We could also remove /var/lib/apt/lists/* to save disk-space. But we keep it to speedup build time.
 

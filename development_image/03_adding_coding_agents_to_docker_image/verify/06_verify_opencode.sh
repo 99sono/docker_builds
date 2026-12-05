@@ -20,7 +20,7 @@ if ! docker ps --format '{{.Names}}' | grep -q "^${CONTAINER_NAME}$"; then
 fi
 
 if ! docker exec "${CONTAINER_NAME}" bash -c \
-  'source /home/developer/programs/miniforge3/etc/profile.d/conda.sh && conda activate base && command -v opencode && opencode --version' >/dev/null 2>&1; then
+  'command -v opencode && opencode --version' >/dev/null 2>&1; then
     echo "❌ 'opencode' not found on PATH inside the container."
     exit 1
 fi

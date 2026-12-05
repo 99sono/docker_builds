@@ -15,7 +15,7 @@ This follows the project's layered approach:
 |-------|---------------|-------------------|
 | RTK (shared) | Native binary (curl) | — |
 | Cline | `npm install -g cline` | `rtk init --agent cline` |
-| OpenCode | `npm install -g opencode-ai` | `rtk init -g --opencode` |
+| OpenCode | `scripts/install_opencode.sh` (official installer, latest) | `rtk init -g --opencode` |
 | Antigravity | Native binary (curl) | `rtk init --agent antigravity` |
 | OpenAI Codex | `npm install -g @openai/codex` | `rtk init -g --codex` |
 
@@ -86,10 +86,12 @@ it cannot be committed accidentally.
 ### Recommended mechanism (safe, publishable): runtime setup
 
 No URL patching is needed — the template already carries the right hostnames.
-To install it locally, run the committed helper:
+The image bakes the template + helper into `/home/developer/opencode-config/`
+(no secrets — only hostname baseURLs + `{env:...}` placeholders), owned by the
+developer user. To install it locally, run the helper:
 
 ```bash
-./setup_opencode_config.sh
+/home/developer/opencode-config/setup_opencode_config.sh
 ```
 
 The script:

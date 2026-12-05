@@ -49,6 +49,16 @@ if [ -x /usr/local/bin/ensure_inference_hosts.sh ]; then
 fi
 
 
+# Install the OpenCode config template into ~/.config/opencode (first start
+# only — the helper refuses to overwrite an existing real config, so this is
+# a no-op on restarts and never clobbers the user's own config). The helper
+# is baked into the image at /home/developer/opencode-config/ (stage 03).
+# Non-fatal: a failure here must never stop the container from starting.
+if [ ! -f "$HOME/.config/opencode/opencode.jsonc" ] && [ ! -f "$HOME/.config/opencode/opencode.json" ] && [ -x /home/developer/opencode-config/setup_opencode_config.sh ]; then
+    /home/developer/opencode-config/setup_opencode_config.sh || true
+fi
+
+
 # Keep the container running indefinitely.
 # Using 'tail -f /dev/null' as a lightweight way to prevent the container from exiting,
 # while running as the 'developer' user.
