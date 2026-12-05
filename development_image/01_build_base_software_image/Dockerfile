@@ -57,14 +57,16 @@ RUN mkdir -p /run/sshd && chmod 0755 /run/sshd
 # Copy configuration files and scripts
 COPY config/sshd_config /etc/ssh/sshd_config
 COPY scripts/setup_ssh.sh /usr/local/bin/setup_ssh.sh
-COPY scripts/entrypoint_base_software_image.sh /usr/local/bin/entrypoint_base_software_image.sh  
+COPY scripts/entrypoint_base_software_image.sh /usr/local/bin/entrypoint_base_software_image.sh
+COPY scripts/ensure_inference_hosts.sh /usr/local/bin/ensure_inference_hosts.sh
 
 # Set permissions
 RUN chmod +x /usr/local/bin/*.sh
 
 # Configure Git branch prompt in .bashrc
 RUN echo 'parse_git_branch() { git branch 2>/dev/null | grep "*" | sed "s/* //"; }' >> /home/developer/.bashrc \
-    && echo 'PS1="\[\e[1;32m\]\u@\h:\[\e[1;34m\]\w\[\e[0;33m\](\$(parse_git_branch))\[\e[0m\]\$ "' >> /home/developer/.bashrc
+    && echo 'PS1="\[\e[1;32m\]\u@\h:\[\e[1;34m\]\w\[\e[0;33m\](\$(parse_git_branch))\[\e[0m\]\$ "' >> /home/developer/.bashrc \
+    && echo '[ -x /usr/local/bin/ensure_inference_hosts.sh ] && /usr/local/bin/ensure_inference_hosts.sh' >> /home/developer/.bashrc
 
 # Create empty authorized_keys file with proper permissions
 RUN mkdir -p /home/developer/.ssh \

@@ -66,3 +66,27 @@ The `/home/developer/dev` directory contains:
 - node/
 
 Each directory is prepared for its respective development environment.
+
+## Inference hostnames (spark01 / spark02)
+
+This mechanism is wired in two places:
+
+- at container start (the entrypoint calls the script with `--quiet`), and
+- at every interactive login (a one-line hook appended to `.bashrc`).
+
+The script (`/usr/local/bin/ensure_inference_hosts.sh`):
+
+- ensures dummy `127.0.0.1` `/etc/hosts` entries exist for the `spark01` and
+  `spark02` hostnames (the sparks live on the LAN, not on the docker network), and
+- if `SPARK01_IP` / `SPARK02_IP` are set in the environment, rewrites the
+  `/etc/hosts` lines to the real LAN IPs (via `sudo` — NOPASSWD for the
+  developer user), and
+- prints a prominent error banner at login while any of the hostnames still
+  point at `127.0.0.1` (quiet mode used at container start).
+
+Docker regenerates `/etc/hosts` at container creation, so the dummy entries
+are ensured at container start and at every login, not baked into the image's
+`/etc/hosts` file. Do NOT use
+`extra_hosts` to override them — Docker appends `extra_hosts` after the baked
+lines and the resolver uses first-match. The runtime rewrite above is the
+reliable mechanism.

@@ -7,6 +7,13 @@ deleteME*
 .docker/
 docker-compose.override.yml
 
+
+# Real OpenCode config placed in the coding-agents layer directory before a
+# build (see development_image/03_adding_coding_agents_to_docker_image/README.md).
+# It contains live API keys — never commit it. The committed template
+# (opencode.config.template.jsonc) is the safe skeleton.
+development_image/03_adding_coding_agents_to_docker_image/opencode.json
+
 # Environment files
 # we exclude .env but allow .env.example
 # Explanation: Keep real environment files untracked; only commit .env.example placeholders.

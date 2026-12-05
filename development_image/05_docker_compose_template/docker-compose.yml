@@ -30,6 +30,38 @@ services:
     # Copy .env.example to .env and fill in your values.
     environment:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      # OpenCode secrets stay in the local .env (never committed). The
+      # container receives them as runtime env vars; the opencode config uses
+      # {env:OPENCODE_...} placeholders which are substituted by opencode at
+      # runtime. Keep these empty in .env.example — never commit real values.
+      OPENCODE_SPARK01_API_KEY: ${OPENCODE_SPARK01_API_KEY:-}
+      OPENCODE_SPARK02_API_KEY: ${OPENCODE_SPARK02_API_KEY:-}
+      OPENCODE_RYZEN9_API_KEY: ${OPENCODE_RYZEN9_API_KEY:-}
+      # Real LAN IPs for the spark01/spark02 hosts — consumed by the baked
+      # /usr/local/bin/ensure_inference_hosts.sh, which rewrites /etc/hosts.
+      # Leave empty for the default dummy 127.0.0.1 hosts + login banner.
+      SPARK01_IP: ${SPARK01_IP:-}
+      SPARK02_IP: ${SPARK02_IP:-}
+
+    # Networks — join the external development-network so the container can
+    # reach the RTX 5090 inference server by its hostname (inference-server):
+    #   http://inference-server:8000/v1
+    # No IP patching is needed for the 5090 — it lives on the same network.
+    # Note: this container will lose the default bridge network; outbound
+    # internet (apt/npm) still works through the host's default route.
+    networks:
+      - development-network
+
+    # NOTE on spark01/spark02 (LAN inference servers): they are NOT handled by
+    # docker-compose. The image bakes /usr/local/bin/ensure_inference_hosts.sh,
+    # wired at container start (entrypoint, --quiet) and at login (.bashrc).
+    # It ensures dummy 127.0.0.1 /etc/hosts entries exist and — if SPARK01_IP /
+    # SPARK02_IP are set in the environment — rewrites /etc/hosts with the
+    # real LAN IPs. A prominent login banner warns while they are still dummy.
+    # Do NOT add extra_hosts for the sparks: Docker appends extra_hosts
+    # entries AFTER the baked hosts lines and the resolver uses first-match, so
+    # the baked dummies win regardless of the extra_hosts entry. The runtime
+    # rewrite above is the reliable mechanism.
 
     # Override command if you need a different behavior:
     # command: ["sleep", "infinity"]
@@ -37,3 +69,8 @@ services:
     # Uncomment for TTY/interactive defaults
     # tty: true
     # stdin_open: true
+
+networks:
+  development-network:
+    external: true
+    name: development-network
