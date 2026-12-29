@@ -14,6 +14,11 @@ This layer provides the foundation for development environments with system util
 - System Services: logrotate, cron
 - SSH Server with secure configuration
 
+### Docker Support (client-only)
+- Docker CLI + compose plugin baked in at build time (`scripts/install_docker_cli.sh`, pinned versions)
+- `scripts/setup_docker_socket.sh` (entrypoint, container start) grants the `developer` user access to a bind-mounted host docker socket — no sudo needed
+- No daemon inside the image: containers started from within are driven by the HOST daemon via `/var/run/docker.sock` (docker-out-of-docker), e.g. to test the inference-containers scripts from inside the dev container
+
 ### Development Setup
 - Non-root user 'developer' with sudo access
 - Structured workspace in /home/developer/dev

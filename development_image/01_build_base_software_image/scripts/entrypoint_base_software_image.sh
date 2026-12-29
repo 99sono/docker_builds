@@ -49,6 +49,16 @@ if [ -x /usr/local/bin/ensure_inference_hosts.sh ]; then
 fi
 
 
+# Grant access to a mounted host docker socket (docker-out-of-docker).
+# The socket's group is a host-side id (e.g. gid 1001 'docker' on Docker
+# Desktop WSL2); this script (baked, stage 01) creates it in the image if
+# missing and adds 'developer' to it. Non-fatal: a failure here must never
+# stop the container from starting.
+if [ -x /usr/local/bin/setup_docker_socket.sh ]; then
+    /usr/local/bin/setup_docker_socket.sh || true
+fi
+
+
 # Install the OpenCode config template into ~/.config/opencode (first start
 # only — the helper refuses to overwrite an existing real config, so this is
 # a no-op on restarts and never clobbers the user's own config). The helper

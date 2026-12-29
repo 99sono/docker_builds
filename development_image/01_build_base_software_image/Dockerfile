@@ -33,6 +33,15 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /tmp/* /var/tmp/*
 
 
+# Docker CLI + compose plugin (CLIENT ONLY — no daemon inside the image).
+# Lets the dev container drive the HOST docker daemon through the mounted
+# /var/run/docker.sock (docker-out-of-docker) — e.g. to test the
+# inference-containers scripts from inside. Pinned versions; see the script
+# header for how to bump them.
+COPY scripts/install_docker_cli.sh /usr/local/bin/install_docker_cli.sh
+RUN chmod +x /usr/local/bin/install_docker_cli.sh && /usr/local/bin/install_docker_cli.sh
+
+
 # Trust the DGX Spark self-signed certs for TLS to https://spark01 and https://spark02
 # (files in certs/ are git-ignored and copied locally before each build; the folder
 #  itself is tracked via .gitkeep and documented in certs/README.md)
@@ -67,6 +76,7 @@ COPY config/sshd_config /etc/ssh/sshd_config
 COPY scripts/setup_ssh.sh /usr/local/bin/setup_ssh.sh
 COPY scripts/entrypoint_base_software_image.sh /usr/local/bin/entrypoint_base_software_image.sh
 COPY scripts/ensure_inference_hosts.sh /usr/local/bin/ensure_inference_hosts.sh
+COPY scripts/setup_docker_socket.sh /usr/local/bin/setup_docker_socket.sh
 
 # Set permissions
 RUN chmod +x /usr/local/bin/*.sh
