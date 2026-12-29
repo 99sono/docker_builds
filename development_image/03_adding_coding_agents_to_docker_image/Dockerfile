@@ -28,9 +28,15 @@ COPY scripts/install_antigravity.sh /home/developer/dump/install_antigravity.sh
 COPY scripts/install_codex.sh /home/developer/dump/install_codex.sh
 
 # Copy the OpenCode config template + runtime helper for the developer user.
-# The template carries no secrets — only the hostname-based baseURLs and
-# {env:...} placeholders; the real opencode.json is never baked (git-ignored).
-COPY opencode.config.template.jsonc /home/developer/opencode-config/opencode.config.template.jsonc
+# Current template = opencode.jsonc (HTTPS design: https://spark01,
+# https://spark02, https://ryzen9-5090-nuno + the qwen4-35b-a3b model). It
+# carries no secrets — only hostname-based baseURLs and {env:...} placeholders;
+# the real opencode.json is never baked (git-ignored). It is baked under the
+# filename setup_opencode_config.sh expects, because the helper copies it to
+# ~/.config/opencode/opencode.jsonc at container start. (The older
+# opencode.config.template.jsonc http:// design stays in the repo for reference
+# but is no longer baked.)
+COPY opencode.jsonc /home/developer/opencode-config/opencode.config.template.jsonc
 COPY setup_opencode_config.sh /home/developer/opencode-config/setup_opencode_config.sh
 
 # Set correct permissions for the scripts

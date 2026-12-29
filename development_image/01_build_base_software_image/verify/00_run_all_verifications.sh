@@ -23,6 +23,7 @@
 #   - 06_verify_developer_user_id.sh
 #   - 07_verify_developer_home_directory.sh
 #   - 08_verify_sshd_config.sh
+#   - 09_verify_docker_cli.sh
 #
 
 # Fail fast: -e exit on error, -u error on unset var, -o pipefail fail on first error in pipelines
@@ -65,6 +66,7 @@ verification_scripts=(
     "06_verify_developer_user_id.sh"
     "07_verify_developer_home_directory.sh"
     "08_verify_sshd_config.sh"
+    "09_verify_docker_cli.sh"  # Docker CLI + compose plugin baked into the image
 )
 
 failed_verifications=()
